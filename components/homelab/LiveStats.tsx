@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { RotateCw } from "lucide-react";
 import { LiveStatsSkeleton } from "@/components/homelab/LiveStatsSkeleton";
 import { ServiceBoard } from "@/components/homelab/ServiceBoard";
 import { MeterCard, ValueCard } from "@/components/homelab/StatCards";
-import { formatBytes, formatUptime, HOMELAB_STATS_ENDPOINT, type HomelabStats } from "@/lib/homelab";
+import { fetchHomelabStats, formatBytes, formatUptime, type HomelabStats } from "@/lib/homelab";
 
 const REFRESH_MS = 30_000;
 
@@ -15,50 +16,127 @@ function formatSeen(iso: string) {
     : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
 
-/** Polls the homelab every 30 seconds: host gauges, uptime and a board of every service, grouped as on the Homepage dashboard. */
-export function LiveStats({ initial }: { initial?: HomelabStats | null }) {
-  const [data, setData] = useState<HomelabStats | null>(initial ?? null);
-  const [error, setError] = useState<string | null>(null);
+type Phase = "loading" | "ok" | "offline";
+
+/** Polls the lab every 30 seconds while the tab is visible, and keeps the last good reading when it drops. */
+function useLiveStats(initial: HomelabStats | null) {
+  const [data, setData] = useState<HomelabStats | null>(initial);
+  const [phase, setPhase] = useState<Phase>(initial ? (initial.stale ? "offline" : "ok") : "loading");
+  const [checking, setChecking] = useState(false);
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    setChecking(true);
+    try {
+      const next = await fetchHomelabStats({ cache: "no-store", signal });
+      if (signal?.aborted) return;
+      if (next?.system) {
+        setData(next);
+        setPhase(next.stale ? "offline" : "ok");
+      } else {
+        setPhase("offline");
+      }
+    } catch {
+      if (!signal?.aborted) setPhase("offline");
+    } finally {
+      if (!signal?.aborted) setChecking(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await fetch(HOMELAB_STATS_ENDPOINT, { cache: "no-store" });
-        const json = await res.json();
-        if (cancelled) return;
-        if (!res.ok) throw new Error(json.error);
-        setData(json);
-        setError(null);
-      } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load");
-      }
-    };
-    if (!initial) load();
-    const id = setInterval(load, REFRESH_MS);
-    return () => {
-      cancelled = true;
+    const ctrl = new AbortController();
+    let id: ReturnType<typeof setInterval> | undefined;
+    const start = () => {
       clearInterval(id);
+      id = setInterval(() => load(ctrl.signal), REFRESH_MS);
     };
-  }, [initial]);
+    const onVisibility = () => {
+      if (document.hidden) return clearInterval(id);
+      load(ctrl.signal);
+      start();
+    };
+    if (!initial) load(ctrl.signal);
+    start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      ctrl.abort();
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [initial, load]);
+
+  return { data, phase, checking, retry: () => load() };
+}
+
+function RetryButton({ checking, onRetry }: { checking: boolean; onRetry: () => void }) {
+  return (
+    <button type="button" className="hs-retry" onClick={onRetry} disabled={checking} aria-busy={checking}>
+      <RotateCw aria-hidden="true" data-spin={checking ? "" : undefined} />
+      {checking ? "Checking…" : "Check now"}
+    </button>
+  );
+}
+
+/** Shown when the lab is down and no earlier reading exists: same layout as live, so nothing jumps when it returns. */
+function OfflineBoard({ checking, onRetry }: { checking: boolean; onRetry: () => void }) {
+  return (
+    <div className="hs" data-offline="">
+      <div className="hs-head">
+        <p className="l-live">
+          <span className="live-dot" data-stale="" aria-hidden="true" />
+          <span className="q-mono">dreezy0</span>
+        </p>
+        <RetryButton checking={checking} onRetry={onRetry} />
+      </div>
+
+      <div className="hs-card hs-offline" role="status">
+        <p className="hs-label">Power outage</p>
+        <h3 className="hs-offline-title">
+          The lab is offline <em>for now</em>
+        </h3>
+        <p className="hs-offline-copy">
+          There is no power at home right now, so the lab is down. Hopefully KPLC has it back on soon. Live CPU, memory,
+          storage and service health show up here the moment it returns, and this panel checks every 30 seconds, so there
+          is no need to refresh.
+        </p>
+      </div>
+
+      <div className="hs-meters" aria-hidden="true">
+        {["CPU", "Memory", "Storage", "Uptime"].map((label) => (
+          <MeterCard key={label} label={label} percent={null} detail="Waiting for the lab" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Host gauges, uptime and a board of every service, grouped as on the Homepage dashboard. */
+export function LiveStats({ initial }: { initial?: HomelabStats | null }) {
+  const { data, phase, checking, retry } = useLiveStats(initial ?? null);
 
   if (!data) {
-    return error ? <p className="hs-empty q-mono">{error}</p> : <LiveStatsSkeleton />;
+    return phase === "loading" ? <LiveStatsSkeleton /> : <OfflineBoard checking={checking} onRetry={retry} />;
   }
 
   const { system, containers, groups } = data;
-  const offline = Boolean(error || data.stale);
+  const offline = phase === "offline";
 
   return (
-    <div className="hs">
+    <div className="hs" data-offline={offline ? "" : undefined}>
       <div className="hs-head">
         <p className="l-live">
           <span className="live-dot" data-stale={offline ? "" : undefined} aria-hidden="true" />
           <span className="q-mono">{system.hostname}</span>
         </p>
-        <p className="q-small q-mono">
-          {offline ? `Server offline · last seen ${formatSeen(data.generatedAt)}` : `Updated ${formatSeen(data.generatedAt)}`}
-        </p>
+        {offline ? (
+          <div className="hs-head-end">
+            <p className="q-small q-mono" role="status">
+              Power outage · last reading {formatSeen(data.generatedAt)}
+            </p>
+            <RetryButton checking={checking} onRetry={retry} />
+          </div>
+        ) : (
+          <p className="q-small q-mono">Updated {formatSeen(data.generatedAt)}</p>
+        )}
       </div>
 
       <div className="hs-meters">
@@ -67,7 +145,7 @@ export function LiveStats({ initial }: { initial?: HomelabStats | null }) {
         {system.disk && (
           <MeterCard label="Storage" percent={system.disk.percent} detail={`${formatBytes(system.disk.free)} free of ${formatBytes(system.disk.total)}`} />
         )}
-        <ValueCard label="Uptime" value={formatUptime(system.uptimeSeconds)} detail={`${containers.running}/${containers.total} containers up`} />
+        <ValueCard label="Uptime" value={formatUptime(system.uptimeSeconds)} detail={`${containers.running}/${containers.total} containers up`} stale={offline} />
       </div>
 
       <ServiceBoard groups={groups} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Billboard, Environment, Lightformer, Text } from "@react-three/drei";
 import { BallCollider, Physics, RigidBody, type RapierRigidBody } from "@react-three/rapier";
@@ -89,7 +89,7 @@ function Sphere({ label, color, radius = 1, active, onHover }: SphereProps) {
   );
 }
 
-function Scene({ devices, accent, onActive, onReady }: { devices: Device[]; accent: string; onActive: (i: number | null) => void; onReady: () => void }) {
+function Scene({ devices, accent, paused, onActive, onReady }: { devices: Device[]; accent: string; paused: boolean; onActive: (i: number | null) => void; onReady: () => void }) {
   const [hover, setHover] = useState<number | null>(null);
   // Scene sits inside Canvas's Suspense, so this only fires once the physics engine, fonts and lighting have loaded.
   useEffect(onReady, [onReady]);
@@ -102,7 +102,7 @@ function Scene({ devices, accent, onActive, onReady }: { devices: Device[]; acce
   return (
     <>
       <ambientLight intensity={1.5} />
-      <Physics timeStep="vary" gravity={[0, 0, 0]}>
+      <Physics timeStep="vary" gravity={[0, 0, 0]} paused={paused}>
         <Pointer />
         <Sphere label={HUB_NAME} color={BERRY} radius={1.5} active={hover === HUB_INDEX} onHover={(on) => set(on ? HUB_INDEX : null)} />
         {devices.map((d, i) => {
@@ -125,6 +125,25 @@ function Scene({ devices, accent, onActive, onReady }: { devices: Device[]; acce
   );
 }
 
+/** True while the element is on screen and the tab is visible: the scene and its physics stop otherwise. */
+function useInView(ref: RefObject<HTMLElement | null>) {
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    io.observe(el);
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [ref]);
+  return onScreen && tabVisible;
+}
+
 /** Physics cluster of the hub, lab machines and services. Push it with the pointer, click to cycle the accent. */
 export function NetworkMap3D({ devices = homelabServices }: { devices?: Device[] }) {
   const [active, setActive] = useState<number | null>(null);
@@ -133,18 +152,21 @@ export function NetworkMap3D({ devices = homelabServices }: { devices?: Device[]
   const [accentIndex, nextAccent] = useReducer((n: number) => (n + 1) % ACCENTS.length, 0);
 
   const all = useMemo(() => [...labMachines, ...devices], [devices]);
+  const box = useRef<HTMLDivElement>(null);
+  const inView = useInView(box);
   const current: Device | null =
     active === HUB_INDEX ? { name: HUB_NAME, note: HUB_NOTE, status: "running" } : active === null ? null : all[active];
 
   return (
     <div className="net">
       <div
+        ref={box}
         className="net-3d"
         role="img"
         aria-label={`Interactive map of the homelab: ${HUB_NAME}, ${labMachines.length} machines and ${devices.length} services. Move the cursor to push them, hover one to see what it runs.`}
       >
-        <Canvas onClick={nextAccent} camera={{ position: [0, 0, 30], fov: 17.5 }} dpr={[1, 1.5]} gl={{ antialias: true, powerPreference: "low-power" }}>
-          <Scene devices={all} accent={ACCENTS[accentIndex]} onActive={setActive} onReady={onReady} />
+        <Canvas onClick={nextAccent} camera={{ position: [0, 0, 30], fov: 17.5 }} dpr={[1, 1.5]} frameloop={inView ? "always" : "never"} gl={{ antialias: true, powerPreference: "low-power" }}>
+          <Scene devices={all} accent={ACCENTS[accentIndex]} paused={!inView} onActive={setActive} onReady={onReady} />
         </Canvas>
         {!ready && <LoadingNote />}
       </div>

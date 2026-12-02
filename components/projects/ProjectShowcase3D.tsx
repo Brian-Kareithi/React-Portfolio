@@ -242,6 +242,9 @@ function Laptop({ pos, screen, keyboard, finish, onPick }: LaptopProps) {
   );
 }
 
+/** A resized, re-encoded copy of a public image from Next's optimizer. */
+const optimized = (src: string) => `/_next/image?url=${encodeURIComponent(src)}&w=1080&q=75`;
+
 /** Slow camera drift toward the pointer; pulls back on narrow screens so the open laptop fits. */
 function CameraRig() {
   const { size } = useThree();
@@ -255,7 +258,10 @@ function CameraRig() {
 
 function Showroom({ studies, active, pull, onSelect, onOpen }: ShowcaseProps) {
   const shots = useMemo(() => studies.flatMap((s) => (s.screenshot ? [s.screenshot.src] : [])), [studies]);
-  const loaded = useTexture(shots, (textures) => {
+  // Screens are textured from resized WebP/AVIF copies made by Next's image optimizer, not the raw
+  // PNG screenshots (one is 1.3 MB); 1080px wide is sharper than a laptop screen ever renders here.
+  const urls = useMemo(() => shots.map(optimized), [shots]);
+  const loaded = useTexture(urls, (textures) => {
     for (const t of Array.isArray(textures) ? textures : [textures]) {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8;

@@ -10,6 +10,7 @@ import { ThisPortfolio } from "@/components/projects/ThisPortfolio";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NextSection } from "@/components/ui/NextSection";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ArrowUpRight, Github } from "lucide-react";
 import { currentProject } from "@/data/current-project";
 import { caseStudies } from "@/data/projects";
 import { pageMeta, siteConfig } from "@/lib/site";
@@ -62,21 +63,30 @@ export default function ProjectsPage() {
       <CaseStudySelectionProvider>
         <div className="q-wrap">
           <PageHeader
+            cover
             label="Selected work"
+            tone="black"
             title={<>Built to be <em>used</em></>}
             description={`${caseStudies.length} projects, each told as the problem, what I built, my part in it, and the design behind it. Smaller builds sit in the archive.`}
-            aside={
-              <dl className="p-stats">
-                <div>
-                  <dt>Case studies</dt>
-                  <dd>{caseStudies.length}</dd>
-                </div>
-                <div>
-                  <dt>Live demos</dt>
-                  <dd>{liveCount}</dd>
-                </div>
-              </dl>
+            actions={
+              <a href={siteConfig.github} target="_blank" rel="noopener noreferrer" className="q-btn">
+                <Github aria-hidden="true" />
+                GitHub
+                <ArrowUpRight aria-hidden="true" />
+              </a>
             }
+            facts={[
+              { label: "Case studies", value: caseStudies.length, note: "Problem, architecture and my part" },
+              { label: "Live demos", value: liveCount, note: "Try them, not just read about them" },
+              { label: "Building now", value: currentProject.title, note: currentProject.titleAccent },
+              { label: "Built with", value: "Next.js · NestJS · Kotlin", note: "Plus Expo, Firebase and PostgreSQL" },
+            ]}
+            jumps={[
+              { href: "#now-building", label: "Building now" },
+              { href: "#case-detail", label: "Case studies" },
+              { href: "#archive", label: "Archive" },
+            ]}
+            ticker={caseStudies.map((study) => study.title)}
           />
           <ProjectCarousel />
           <NowBuilding />

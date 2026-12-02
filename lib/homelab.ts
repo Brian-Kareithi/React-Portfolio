@@ -51,7 +51,8 @@ export const HOMELAB_STATS_ENDPOINT = "/api/homelab";
 /** Client-side read of the homelab stats route. Resolves to null when the lab is unreachable. */
 export async function fetchHomelabStats(init?: RequestInit): Promise<HomelabStats | null> {
   const res = await fetch(HOMELAB_STATS_ENDPOINT, init);
-  return res.ok ? res.json() : null;
+  if (!res.ok) return null;
+  return (res.json() as Promise<HomelabStats>).catch(() => null);
 }
 
 export function devicesFromStats(stats: HomelabStats | null | undefined): Device[] {

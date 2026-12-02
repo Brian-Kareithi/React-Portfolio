@@ -22,6 +22,7 @@ export default function GamesPage() {
           title={<>Play a <em>little</em></>}
           description="A sandbox. Nothing here touches anything real. It is where the security habits get exercised for fun."
           aside={<GamesDeck />}
+          ticker={["Capture the flag", "Six flags", "Some decoys", "Guess the button", "Sandbox only", "Nothing real is touched"]}
         />
 
         <section id="ctf" aria-label="Capture the flag" className="g-game">

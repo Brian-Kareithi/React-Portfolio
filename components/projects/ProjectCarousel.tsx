@@ -15,6 +15,7 @@ import {
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useCaseStudySelection } from "@/components/projects/CaseStudySelection";
 import { caseStudies as studies } from "@/data/projects";
+import { afterIdle } from "@/lib/idle";
 import { canRender3D, prefersReducedMotion } from "@/lib/media";
 import { scrollToElement } from "@/lib/scroll";
 
@@ -63,8 +64,13 @@ export function ProjectCarousel() {
   const [mode, setMode] = useState<"pending" | "3d" | "flat">("pending");
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setMode(canRender3D() ? "3d" : "flat"));
-    return () => cancelAnimationFrame(id);
+    // Low-end and small screens get the card stack straight away; capable desktops load the
+    // WebGL showroom once the page has painted and the main thread is idle.
+    if (!canRender3D()) {
+      const id = requestAnimationFrame(() => setMode("flat"));
+      return () => cancelAnimationFrame(id);
+    }
+    return afterIdle(() => setMode("3d"));
   }, []);
 
   const openDetails = () => {

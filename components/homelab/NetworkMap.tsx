@@ -5,9 +5,11 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { LoadingNote } from "@/components/homelab/LoadingNote";
 import { NetworkMap2D } from "@/components/homelab/NetworkMap2D";
 import type { Device } from "@/lib/homelab";
+import { afterIdle } from "@/lib/idle";
 import { canRender3D } from "@/lib/media";
 
-function MapPlaceholder() {
+/** The map's frame while its scene loads; also the streaming fallback while the page reads live stats. */
+export function MapPlaceholder() {
   return (
     <div className="net" aria-hidden="true">
       <div className="net-3d net-loading">
@@ -47,16 +49,21 @@ export function NetworkMap({ devices }: { devices?: Device[] }) {
       const id = requestAnimationFrame(() => setMode("flat"));
       return () => cancelAnimationFrame(id);
     }
+    let cancelIdle = () => {};
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        setMode("3d");
         io.disconnect();
+        // The physics engine is megabytes of JS and WASM: start it once the page itself is done.
+        cancelIdle = afterIdle(() => setMode("3d"));
       },
       { rootMargin: "800px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      cancelIdle();
+    };
   }, []);
 
   return (

@@ -3,16 +3,25 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import portrait from "@/public/kareithi.jpg";
 import { HeroDeck } from "@/components/home/HeroDeck";
 import { HeroName } from "@/components/home/HeroName";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { email, github, linkedin } from "@/data/socials";
 import { externalLinkProps } from "@/lib/links";
+import { siteConfig } from "@/lib/site";
 import { FINE_POINTER_WITH_MOTION, matches } from "@/lib/media";
 
 const socials = [github, linkedin, email];
+
+/** What Brian covers, each keyed to one palette colour; the reel's scene bar reuses the same keys. */
+const disciplines = [
+  { label: "Web", tone: "berry" },
+  { label: "Mobile", tone: "violet" },
+  { label: "Infrastructure", tone: "taupe" },
+  { label: "Security", tone: "black" },
+] as const;
 
 const LENS_MARGIN = 40;
 
@@ -67,8 +76,6 @@ export function Hero() {
 
   return (
     <section ref={root} id="home" aria-labelledby="hero-name" className="hh">
-      <span className="hh-orb" aria-hidden="true" />
-
       <div className="q-wrap hh-grid">
         <div className="hh-copy">
           <div className="hh-top">
@@ -89,6 +96,12 @@ export function Hero() {
                 Nairobi, Kenya <b>·</b> Full-stack developer
               </span>
             </Eyebrow>
+            {siteConfig.availability.open && (
+              <Link href="/contact" className="hh-avail">
+                <span className="live-dot" aria-hidden="true" />
+                {siteConfig.availability.label}
+              </Link>
+            )}
           </div>
 
           <div className="hh-name-wrap" data-on="false">
@@ -96,8 +109,16 @@ export function Hero() {
             <HeroName lens />
           </div>
 
-          <p className="q-lede hh-rise" style={{ ...delay("0.95s"), marginTop: "2rem" }}>
-            Full-stack developer. I ship web and mobile products, then run the infrastructure underneath them, with a security background.
+          <ul className="hh-disciplines hh-rise" style={delay("0.85s")} aria-label="Disciplines">
+            {disciplines.map(({ label, tone }) => (
+              <li key={label} data-tone={tone}>
+                {label}
+              </li>
+            ))}
+          </ul>
+
+          <p className="q-lede hh-lede hh-rise" style={delay("0.95s")}>
+            I ship web and mobile products, then run <em>the infrastructure underneath them</em>, with a security background.
           </p>
 
           <div className="hh-actions hh-rise" style={delay("1.1s")}>
@@ -105,18 +126,29 @@ export function Hero() {
               Selected work
               <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href="/about" className="q-link">
-              About me
-              <ArrowUpRight aria-hidden="true" />
+            <Link href="/resume" className="q-btn hh-btn-ghost">
+              <FileText aria-hidden="true" />
+              Résumé
             </Link>
             <span className="hh-socials">
               {socials.map(({ href, icon: Icon, label }) => (
-                <a key={label} href={href} {...externalLinkProps(href)} aria-label={label} className="hero-social">
+                <a key={label} href={href} {...externalLinkProps(href)} aria-label={label} title={label} className="hero-social">
                   <Icon aria-hidden="true" />
                 </a>
               ))}
             </span>
           </div>
+
+          <dl className="hh-meta hh-rise" style={delay("1.25s")}>
+            <div>
+              <dt>Now</dt>
+              <dd>School systems at Steadfast Academy</dd>
+            </div>
+            <div>
+              <dt>Works</dt>
+              <dd>Remote · UTC+3</dd>
+            </div>
+          </dl>
         </div>
 
         <HeroDeck />

@@ -30,6 +30,12 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      // Media in public/ keeps its file name when replaced, so cache for a day and revalidate in the
+      // background for a week, rather than "immutable". Stops the hero reel re-downloading mid-loop.
+      ...["/hero/:path*", "/projects/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      })),
       {
         source: "/favicon.ico",
         headers: [

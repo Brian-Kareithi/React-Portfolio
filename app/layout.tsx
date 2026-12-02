@@ -12,7 +12,8 @@ import "@/styles/liquid.css";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  // One variable file instead of five static weights (400 to 800 are all in use).
+  weight: "variable",
   variable: "--font-dm-sans",
 });
 
@@ -22,7 +23,8 @@ const display = Fraunces({
   subsets: ["latin"],
   weight: "variable",
   style: ["normal", "italic"],
-  axes: ["SOFT", "WONK", "opsz"],
+  // SOFT and WONK shape the name; optical size is left at its default to keep the files small.
+  axes: ["SOFT", "WONK"],
   variable: "--font-display",
 });
 

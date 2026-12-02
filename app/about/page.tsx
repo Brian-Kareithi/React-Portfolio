@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { ClosingNotes } from "@/components/about/ClosingNotes";
 import { CurrentRole } from "@/components/about/CurrentRole";
+import { Origin } from "@/components/about/Origin";
 import { Testimonials } from "@/components/about/Testimonials";
 import { Timeline } from "@/components/about/Timeline";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NextSection } from "@/components/ui/NextSection";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ArrowRight, FileText } from "lucide-react";
+import Link from "next/link";
 import { resumeCertifications, resumeEducation } from "@/data/resume";
+import { testimonials } from "@/data/testimonials";
 import { pageMeta, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
@@ -44,16 +48,38 @@ export default function AboutPage() {
       <JsonLd data={jsonLd} />
       <div className="q-wrap">
         <PageHeader
+          cover
           label="Journey"
           title={<>How I <em>got here</em></>}
           description="From a science classroom to government security, fifty-plus client projects, a startup and live systems at a school."
+          actions={
+            <>
+              <Link href="/resume" className="q-btn" data-solid>
+                <FileText aria-hidden="true" />
+                Résumé
+              </Link>
+              <Link href="/contact" className="q-btn">
+                Get in touch
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </>
+          }
+          facts={[
+            { label: "Now", value: "Steadfast Academy", note: "IT support and frontend · 2025 to now" },
+            { label: "Also", value: "Thee Entity Limited", note: "Co-founder, backend · 2025 to now" },
+            { label: "Before", value: "ICT Authority of Kenya", note: "Information security · 2022 to 2024" },
+            { label: "Certified", value: `${resumeCertifications.length} certifications`, note: "Azure, Security+, AWS, CCNA and more" },
+          ]}
+          jumps={[
+            { href: "#origin-title", label: "Where it started" },
+            { href: "#now-title", label: "Now" },
+            { href: "#chapters-title", label: "Chapters" },
+            ...(testimonials.length ? [{ href: "#testimonials" as const, label: "Testimonials" }] : []),
+          ]}
+          ticker={["Nairobi, Kenya", "BSc IT, Umma University", "ICT Authority of Kenya", "Fiverr & Upwork", "Steadfast Academy", "Thee Entity Limited", "Azure", "Security+", "AWS", "CCNA"]}
         />
 
-        <p className="a-intro">
-          I started with networks, servers and the people who needed them to work. Security work at the ICT Authority of Kenya taught me
-          to think about what could go wrong, freelance projects taught me to listen before I build, and the systems I look after at
-          Steadfast Academy keep me learning every day.
-        </p>
+        <Origin />
 
         <CurrentRole />
         <Timeline />

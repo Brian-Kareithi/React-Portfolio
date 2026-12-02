@@ -14,7 +14,7 @@ interface SectionProps {
 export function Section({ id, title, className, children }: SectionProps) {
   const titleId = `${id}-title`;
   return (
-    <section aria-labelledby={titleId} className={cx("q-section", className)}>
+    <section id={id} aria-labelledby={titleId} className={cx("q-section", className)}>
       <SectionHeading title={title} titleId={titleId} />
       {children}
     </section>
