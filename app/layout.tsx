@@ -66,7 +66,7 @@ const identityJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2f4f3",
+  themeColor: "#fdf0d5",
   colorScheme: "light",
 };
 

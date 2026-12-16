@@ -1,8 +1,8 @@
 /** Print palette shared by the resume and case study PDFs (react-pdf cannot read CSS variables). */
 export const pdfColors = {
-  berry: "#49111c",
-  ink: "#0a0908",
-  violet: "#5e503f",
-  rule: "rgba(54, 31, 39, 0.2)",
-  cream: "#f2f4f3",
+  berry: "#4e0000",
+  ink: "#003049",
+  violet: "#c1121f",
+  rule: "rgba(0, 18, 27, 0.2)",
+  cream: "#fdf0d5",
 } as const;

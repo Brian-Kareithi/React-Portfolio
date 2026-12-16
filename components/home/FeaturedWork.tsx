@@ -26,7 +26,7 @@ function FeaturedItem({ study, position }: { study: CaseStudy; position: number 
         ) : (
           <Image
             src={study.screenshot!.src}
-            alt=""
+            alt={study.screenshot!.alt}
             width={1440}
             height={900}
             sizes="(max-width: 1024px) 100vw, 640px"

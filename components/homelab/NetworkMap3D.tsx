@@ -10,12 +10,12 @@ import { HUB_NAME, HUB_NOTE, homelabServices, labMachines } from "@/data/homelab
 import { LoadingNote } from "@/components/homelab/LoadingNote";
 import type { Device, DeviceStatus } from "@/lib/homelab";
 
-const BERRY = "#6b1a2e";
-const CREAM = "#f2f4f3";
-const INK = "#0a0908";
-const TAUPE = "#a9927d";
-const UMBER = "#5e503f";
-const DOWN = "#2a2522";
+const BERRY = "#780000";
+const CREAM = "#fdf0d5";
+const INK = "#003049";
+const TAUPE = "#669bbc";
+const UMBER = "#c1121f";
+const DOWN = "#1c242a";
 const ACCENTS = [BERRY, TAUPE, UMBER];
 
 /** Index used for the hub sphere in hover state, since devices are indexed from 0. */

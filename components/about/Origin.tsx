@@ -3,9 +3,9 @@ import portrait from "@/public/kareithi.jpg";
 
 /** The three places that shaped how Brian works, each with the habit it left behind. */
 const lessons = [
-  { place: "ICT Authority of Kenya", when: "2022 to 2024", lesson: "Security work taught me to think about what could go wrong.", tone: "berry" },
-  { place: "Fiverr & Upwork", when: "2022 to 2024", lesson: "Fifty-plus client projects taught me to listen before I build.", tone: "violet" },
-  { place: "Steadfast Academy", when: "2025 to now", lesson: "The systems I look after there keep me learning every day.", tone: "taupe" },
+  { place: "ICT Authority of Kenya", when: "2022 to 2024", lesson: "Government security work made me paranoid in a useful way — I look for what could go wrong before I ship, not after.", tone: "berry" },
+  { place: "Fiverr & Upwork", when: "2022 to 2024", lesson: "Fifty-plus freelance projects, and the lesson that stuck: ask before you build.", tone: "violet" },
+  { place: "Steadfast Academy", when: "2025 to now", lesson: "Still the biggest classroom I'm in — something there teaches me something new most weeks.", tone: "taupe" },
 ] as const;
 
 /** About's opening: a portrait, the line it all started from, and the three lessons since. */

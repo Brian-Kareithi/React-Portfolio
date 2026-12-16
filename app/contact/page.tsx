@@ -47,7 +47,7 @@ export default function ContactPage() {
           cover
           label="Contact"
           title={<>Say <em>hello</em></>}
-          description="Questions, ideas, collaborations or just a hello. I read every message myself and reply within a day."
+          description="Got a project, a question, or just want to say hi? I read every message myself, and I'll get back to you within a day."
           actions={
             <>
               <a href={`mailto:${siteConfig.email}`} className="q-btn" data-solid>

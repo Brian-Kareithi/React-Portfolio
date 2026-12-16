@@ -8,7 +8,7 @@ export function WorkQuote() {
         <figure>
           <blockquote>
             <p data-split className="h-quote-text">
-              Real users, real deadlines, <em>systems that need to stay up.</em>
+              A teacher doesn&apos;t file a ticket. <em>They walk over to my desk.</em>
             </p>
           </blockquote>
           <figcaption className="h-quote-cap">

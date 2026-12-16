@@ -118,7 +118,7 @@ export function Hero() {
           </ul>
 
           <p className="q-lede hh-lede hh-rise" style={delay("0.95s")}>
-            I ship web and mobile products, then run <em>the infrastructure underneath them</em>, with a security background.
+            I build the product, then stick around for <em>the infrastructure underneath it</em>. Security isn&apos;t an afterthought here — it&apos;s where I started.
           </p>
 
           <div className="hh-actions hh-rise" style={delay("1.1s")}>

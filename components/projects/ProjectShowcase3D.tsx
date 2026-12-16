@@ -7,16 +7,16 @@ import { easing } from "maath";
 import * as THREE from "three";
 import type { CaseStudy } from "@/data/projects";
 
-const INK = "#0a0908";
-const BERRY = "#6b1a2e";
-const TAUPE = "#a9927d";
-const CREAM = "#f2f4f3";
+const INK = "#003049";
+const BERRY = "#780000";
+const TAUPE = "#669bbc";
+const CREAM = "#fdf0d5";
 
 /** Anodised finishes taken from the site palette, cycled across the laptops. */
 const FINISHES = [
-  { body: "#b9a48f", logo: BERRY }, // champagne (taupe)
-  { body: "#5a1626", logo: TAUPE }, // berry
-  { body: "#3b332b", logo: TAUPE }, // espresso (umber)
+  { body: "#76adce", logo: BERRY }, // light steel (taupe)
+  { body: "#520000", logo: TAUPE }, // berry
+  { body: "#3a0509", logo: TAUPE }, // espresso (umber)
 ];
 
 /** Distance between laptops on the shelf. */

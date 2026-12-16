@@ -4,6 +4,7 @@ import { ViewTransition, type ReactNode } from "react";
 import { CommandPaletteProvider } from "@/components/command-palette/CommandPaletteProvider";
 import { ConsoleGreeting } from "@/components/effects/ConsoleGreeting";
 import { CursorGlow } from "@/components/effects/CursorGlow";
+import { CursorTrail } from "@/components/effects/CursorTrail";
 import { GlassLight } from "@/components/effects/GlassLight";
 import { HeadingReveal } from "@/components/effects/HeadingReveal";
 import { MagneticButtons } from "@/components/effects/MagneticButtons";
@@ -23,6 +24,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <HeadingReveal />
         <MagneticButtons />
         <CursorGlow />
+        <CursorTrail />
         <GlassLight />
         <ConsoleGreeting />
         <a href="#main" className="skip-link">

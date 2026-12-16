@@ -48,6 +48,7 @@ const jsonLd = {
         operatingSystem: study.stack.includes("Kotlin") ? "Android" : "Web",
         url: study.access.demo ?? `${siteConfig.url}/projects#${study.id}`,
         ...(study.access.repo ? { codeRepository: study.access.repo } : {}),
+        ...(study.screenshot ? { image: `${siteConfig.url}${study.screenshot.src}` } : {}),
       },
     })),
   },

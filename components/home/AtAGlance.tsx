@@ -15,12 +15,12 @@ export function AtAGlance() {
           {facts.map((fact, i) => (
             <Reveal key={fact.label} index={i}>
               <dl className="h-glance-cell">
-                <dt className="q-eyebrow" style={{ marginBottom: "1.1rem" }}>
+                <dt className="q-eyebrow" style={{ marginBottom: "0.6rem" }}>
                   {fact.label}
                 </dt>
                 <dd>
                   <span className="h-glance-value">{fact.value}</span>
-                  <span className="q-small" style={{ display: "block", marginTop: "0.5rem" }}>
+                  <span className="q-small" style={{ display: "block", marginTop: "0.3rem" }}>
                     {fact.note}
                   </span>
                 </dd>

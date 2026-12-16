@@ -29,7 +29,7 @@ export function ProjectGrid() {
           <button type="button" className="pg-card" aria-pressed={i === active} onClick={() => open(i)}>
             <span className="pg-media">
               {study.screenshot ? (
-                <Image src={study.screenshot.src} alt="" width={1440} height={900} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" className="pg-shot" />
+                <Image src={study.screenshot.src} alt={study.screenshot.alt} width={1440} height={900} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" className="pg-shot" />
               ) : (
                 <span className="pg-blank" aria-hidden="true">
                   <span className="pg-blank-num">{study.index}</span>
